@@ -1,36 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GRPZG149YM"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-GRPZG149YM');
-  </script>
-
-  <!-- Google Tag Manager -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-NKT3D6HV');</script>
-  <!-- End Google Tag Manager -->
-  <!-- Meta Pixel -->
-  <script>
-  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-  document,'script','https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', '2205436053337067');
-  fbq('track', 'PageView');
-  </script>
-  <noscript><img height="1" width="1" style="display:none"
-    src="https://www.facebook.com/tr?id=2205436053337067&ev=PageView&noscript=1" /></noscript>
-  <!-- End Meta Pixel -->
   <meta charset="UTF-8" />
+  <!-- Tags opcionais são carregadas por consent.js somente após a escolha. -->
+  <script src="consent.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Dra. Gabriela Zambon, oftalmologista especialista em Olho Seco em Criciúma, SC (CRM 24359-SC). Consulta dedicada ao diagnóstico individualizado de ardência, olhos vermelhos e visão embaçada. Agende pelo WhatsApp." />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
@@ -791,20 +764,21 @@
       border: 1px solid rgba(61,174,187,.22);
       border-radius: 16px;
       padding: 20px 22px;
-      max-width: 320px; width: calc(100% - 48px);
+      max-width: 380px; width: calc(100% - 48px);
+      max-height: calc(100dvh - 48px); overflow-y: auto;
       display: flex; flex-direction: column; gap: 14px;
       box-shadow: 0 8px 40px rgba(0,0,0,.32);
     }
     .cookie-banner.oculto { display: none; }
     .cookie-txt {
-      font-size: .83rem; color: rgba(255,255,255,.72);
+      font-size: .9rem; color: rgba(255,255,255,.85);
       line-height: 1.6;
     }
     .cookie-txt a { color: var(--teal-lt); text-decoration: underline; cursor: pointer; }
-    .cookie-acoes { display: flex; gap: 10px; }
+    .cookie-acoes { display: flex; flex-wrap: wrap; gap: 10px; }
     .cookie-btn {
       flex: 1; padding: 9px 14px; border-radius: 50px; cursor: pointer;
-      font-family: var(--f-h); font-size: .82rem; font-weight: 700;
+      font-family: var(--f-h); font-size: .875rem; font-weight: 700;
       border: none; transition: all .25s; text-align: center;
     }
     .cookie-btn--ok {
@@ -812,10 +786,12 @@
     }
     .cookie-btn--ok:hover { filter: brightness(1.1); }
     .cookie-btn--rec {
-      background: transparent; color: rgba(255,255,255,.55);
+      background: transparent; color: rgba(255,255,255,.9);
       border: 1px solid rgba(255,255,255,.2);
     }
     .cookie-btn--rec:hover { border-color: rgba(255,255,255,.5); color: #fff; }
+    .privacy-link { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+    .cookie-btn:focus-visible, .privacy-link:focus-visible { outline: 2px solid var(--teal-lt); outline-offset: 4px; }
 
     /* ══════════════════════════════════════════════
        MODAL PRIVACIDADE
@@ -870,11 +846,6 @@
 </head>
 
 <body>
-  <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NKT3D6HV"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-  <!-- End Google Tag Manager (noscript) -->
-
   <!-- ════════════ BARRA DE CONFIANÇA ════════════ -->
   <div class="trust-bar">
     <p>
@@ -1354,6 +1325,7 @@
           individualizada. Publicidade médica em conformidade com a Resolução CFM 2.336/2023.
         </p>
         <p class="rod-copy">&copy; <span id="ano"></span> Dra. Gabriela Zambon</p>
+        <p class="rod-copy"><button type="button" class="privacy-link" data-open-privacy>Política de Privacidade</button> · <button type="button" class="privacy-link" id="cookie-preferencias">Preferências de cookies</button></p>
         <p class="rod-copy">Desenvolvido por agência //<a href="https://femo.com.br" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:underline;">FEMO</a></p>
       </div>
 
@@ -1562,18 +1534,6 @@
       startAuto();
     })();
 
-    /*
-      PIXEL GOOGLE ADS — inserir aqui o gtag.js e o evento de conversão.
-      Listener já pronto para disparar ao clicar em qualquer CTA:
-
-      document.querySelectorAll('.btn, .hd-cta, .wa-float').forEach(function(b){
-        b.addEventListener('click', function(){
-          gtag('event', 'conversion', { 'send_to': 'AW-XXXXXXXXX/XXXX' });
-          // INFORMAÇÃO PENDENTE: ID de conversão do Google Ads
-        });
-      });
-    */
-
     // Acordeão de horários
     document.querySelectorAll('.horario-toggle').forEach(function(btn){
       btn.addEventListener('click', function(){
@@ -1586,46 +1546,21 @@
       });
     });
 
-    // Banner de cookies — aguarda DOM completo pois o HTML do banner vem após este script
-    document.addEventListener('DOMContentLoaded', function(){
-      var banner = document.getElementById('cookie-banner');
-      var modal  = document.getElementById('modal-privacidade');
-      if (!banner) return;
-      if (localStorage.getItem('cookies-ok')) { banner.classList.add('oculto'); return; }
-      document.getElementById('cookie-ok').addEventListener('click', function(){
-        localStorage.setItem('cookies-ok', '1');
-        banner.classList.add('oculto');
-      });
-      document.getElementById('cookie-rec').addEventListener('click', function(){
-        banner.classList.add('oculto');
-      });
-      document.getElementById('link-privacidade').addEventListener('click', function(e){
-        e.preventDefault();
-        if (modal) modal.classList.remove('oculto');
-      });
-      if (modal) {
-        document.getElementById('modal-fechar').addEventListener('click', function(){
-          modal.classList.add('oculto');
-        });
-        modal.addEventListener('click', function(e){
-          if (e.target === modal) modal.classList.add('oculto');
-        });
-      }
-    });
   </script>
 
 
   <!-- ════════════ BANNER DE COOKIES ════════════ -->
   <div class="cookie-banner" id="cookie-banner" role="region" aria-label="Aviso de cookies">
     <p class="cookie-txt">
-      Utilizamos cookies essenciais para o funcionamento do site. Ao continuar navegando,
-      você concorda com nossa
-      <a id="link-privacidade" href="#" role="button">Política de Privacidade e Termos de Uso</a>.
+      Você escolhe se permite cookies de análise de visitas e de medição de anúncios.
+      Essas ferramentas só são ativadas com sua autorização. Recusar não impede o atendimento.
+      <button type="button" class="privacy-link" data-open-privacy>Leia a Política de Privacidade</button>.
     </p>
     <div class="cookie-acoes">
-      <button class="cookie-btn cookie-btn--rec" id="cookie-rec">Recusar</button>
-      <button class="cookie-btn cookie-btn--ok"  id="cookie-ok">Aceitar</button>
+      <button type="button" class="cookie-btn cookie-btn--rec" id="cookie-rec">Recusar</button>
+      <button type="button" class="cookie-btn cookie-btn--ok" id="cookie-ok">Aceitar</button>
     </div>
+    <noscript><p class="cookie-txt">O rastreamento opcional permanece desativado sem JavaScript. Os links de atendimento continuam disponíveis.</p></noscript>
   </div>
 
 
@@ -1637,7 +1572,7 @@
       </button>
 
       <h2 class="modal-h" id="modal-titulo">Política de Privacidade, Cookies e Termos de Uso</h2>
-      <p class="modal-sub">Última atualização: julho de 2025</p>
+      <p class="modal-sub">Última atualização: 23 de novembro de 2026</p>
 
       <div class="modal-body">
 
@@ -1687,17 +1622,23 @@
         <div class="modal-div"></div>
 
         <h3>8. Dados coletados</h3>
-        <p>Este site é uma página informativa. <strong>Não coletamos dados pessoais diretamente.</strong></p>
-        <p>Ao clicar nos botões de WhatsApp, você será direcionado ao aplicativo WhatsApp, que possui sua própria política de privacidade. O número de telefone informado pode ser registrado pelo aplicativo conforme seus termos de uso.</p>
+        <p>Esta página apresenta os serviços do consultório e não possui formulário de cadastro ou questionário de saúde. O serviço de hospedagem pode processar informações técnicas necessárias à entrega da página, como endereço IP e dados do navegador.</p>
+        <p>Se você autorizar a análise de visitas, o Google Analytics poderá receber dados de navegação, identificadores de cookies e informações técnicas do dispositivo. Se autorizar a medição de anúncios, Google Ads e Meta poderão receber visitas à página e cliques nos botões de contato, além de dados técnicos e identificadores utilizados por essas ferramentas.</p>
+        <p>Essas ferramentas podem receber o endereço da página e a origem da visita. Por isso, o assunto desta página pode ficar evidente mesmo sem parâmetros adicionais. A autorização de cookies não afasta as restrições de dados impostas pelas plataformas.</p>
+        <p>O evento manual de contato não inclui sintomas, diagnósticos, conteúdo de conversas, o texto da mensagem de WhatsApp ou a posição do botão na página. Um clique indica apenas a abertura do link de atendimento; não confirma uma conversa ou um agendamento.</p>
+        <p>Ao clicar no WhatsApp, você acessa uma plataforma externa, sujeita à sua própria política de privacidade. Os dados e as mensagens que você fornecer durante o atendimento serão tratados no contexto desse contato. Não informe dados de saúde em parâmetros de links.</p>
 
         <div class="modal-div"></div>
 
-        <h3>9. Cookies utilizados</h3>
-        <p>Utilizamos apenas cookies essenciais para o funcionamento básico do site:</p>
+        <h3>9. Cookies e suas escolhas</h3>
+        <p>Antes de sua autorização, as tags opcionais de análise e de medição de anúncios não são carregadas por esta página. No aviso de cookies, “Aceitar” autoriza essas duas finalidades e “Recusar” mantém ambas desativadas:</p>
         <ul>
-          <li><strong>cookies-ok</strong>: armazena sua preferência de consentimento (localStorage). Não expira automaticamente.</li>
+          <li><strong>Preferência de cookies:</strong> a chave <code>site-consent-v1</code>, no armazenamento local do navegador, registra sua escolha, a versão e a data. A preferência é considerada válida por até 180 dias e não é enviada como evento de publicidade.</li>
+          <li><strong>Análise de visitas, opcional:</strong> Google Analytics, com cookies como <code>_ga</code> e <code>_ga_*</code>, para estatísticas de navegação.</li>
+          <li><strong>Medição de anúncios, opcional:</strong> Google Ads e Meta Pixel, com cookies como <code>_gcl_*</code>, <code>_fbp</code> e <code>_fbc</code>, para medir resultados dos anúncios. A disponibilidade e duração desses cookies dependem da ferramenta e do navegador.</li>
         </ul>
-        <p>Não utilizamos cookies de rastreamento, publicidade comportamental ou analíticos de terceiros.</p>
+        <p>A personalização de anúncios e o Google Signals não são habilitados pela configuração desta página. O carregamento das ferramentas de medição pode envolver processamento de dados por Google e Meta, inclusive fora do Brasil, conforme suas políticas: <a href="https://policies.google.com/privacy?hl=pt-BR" target="_blank" rel="noopener noreferrer">Google</a> e <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">Meta</a>.</p>
+        <p>Você pode alterar ou retirar sua autorização a qualquer momento em <strong>“Preferências de cookies”</strong>, no rodapé. Ao retirar uma permissão já ativa, a página é recarregada para interromper as ferramentas correspondentes e remover os cookies acessíveis a este site. Isso não apaga dados já recebidos pelas plataformas nem cookies de outros domínios. Se o navegador bloquear o armazenamento local, a escolha vale apenas nesta visita e será solicitada novamente.</p>
 
         <div class="modal-div"></div>
 
@@ -1729,79 +1670,5 @@
   </div>
 
 
-  <!-- ════════════════════════════════════════════════
-       RASTREAMENTO — CLIQUES NO WHATSAPP
-       Em cada clique de WhatsApp dispara:
-         1. `whatsapp_click` no dataLayer (disponivel para o GTM)
-         2. `whatsapp_click` no GA4 (analise de comportamento)
-         3. a conversao do Google Ads, direto via gtag
-         4. o evento Contact do Pixel da Meta
-       ════════════════════════════════════════════════ -->
-  <script>
-  (function () {
-    'use strict';
-
-    var ORIGEM = 'olho-seco';
-
-    /* Conversao do Google Ads — acao "Clique WhatsApp - Olho Seco" */
-    var CONVERSAO = 'AW-717719624/GsjVCMvGpd0cEMiQntYC';
-
-    var SELETOR = 'a[href*="wa.me"], a[href*="api.whatsapp.com"], a[href^="whatsapp:"]';
-
-    var LOCAIS = {
-      'hero':              'hero',
-      'identificacao-dor': 'secao-dor',
-      'abordagem-medica':  'secao-abordagem',
-      'sobre-a-medica':    'secao-sobre',
-      'agendar':           'cta-final'
-    };
-
-    function localDoClique(el) {
-      if (el.classList.contains('wa-float')) return 'botao-flutuante';
-      if (el.classList.contains('hd-cta'))   return 'cabecalho';
-      var sec = el.closest('section');
-      if (sec && sec.id) return LOCAIS[sec.id] || sec.id;
-      if (el.closest('footer')) return 'rodape';
-      return 'indefinido';
-    }
-
-    window.dataLayer = window.dataLayer || [];
-
-    document.addEventListener('click', function (ev) {
-      var alvo = ev.target;
-      if (!alvo || typeof alvo.closest !== 'function') return;
-
-      var link = alvo.closest(SELETOR);
-      if (!link) return;
-
-      var local = localDoClique(link);
-
-      window.dataLayer.push({
-        event:     'whatsapp_click',
-        wa_origem: ORIGEM,
-        wa_local:  local,
-        wa_url:    link.href
-      });
-
-      if (typeof window.gtag === 'function') {
-        /* GA4 — analise de comportamento */
-        window.gtag('event', 'whatsapp_click', {
-          wa_origem: ORIGEM,
-          wa_local:  local
-        });
-
-        /* Google Ads — conversao */
-        window.gtag('event', 'conversion', {
-          send_to: CONVERSAO
-        });
-      }
-
-        /* Meta — contato */
-        if (typeof window.fbq === 'function') {
-          window.fbq('track', 'Contact', { content_name: ORIGEM, content_category: local });
-        }
-    }, true);
-  })();
-  </script>
 </body>
 </html>
