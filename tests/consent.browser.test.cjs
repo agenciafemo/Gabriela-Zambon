@@ -300,6 +300,14 @@ test('mobile: botões visíveis e modal de política acessível após consentime
   assert.deepEqual(p.errors, []);
 });
 
+test('vídeo: estatísticas e cookie do player desligados, e cookie antigo removido', async t => {
+  const p = await page(t, {}, "document.cookie='muxData=mux_viewer_id=antigo;path=/';");
+  assert.equal(await p.eval(`Array.from(document.querySelectorAll('mux-player')).length`), 1);
+  assert.equal(await p.eval(`Array.from(document.querySelectorAll('mux-player')).every(v => v.hasAttribute('disable-tracking') && v.hasAttribute('disable-cookies'))`), true);
+  assert.equal(await p.eval('document.cookie'), '');
+  assert.deepEqual(p.errors, []);
+});
+
 // --- Contador anônimo (contador.js) ---
 const contador = async (p, minimo) => {
   for (let i = 0; i < 60 && p.contagens.length < minimo; i++) await new Promise(r => setTimeout(r, 30));
