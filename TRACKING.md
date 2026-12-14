@@ -14,6 +14,7 @@ Não há dependências nem etapa de build. `index.html`, `consent.js` e `contado
 - O rodapé permite alterar a escolha e acessar a política em qualquer estado.
 - Ao retirar uma finalidade ativa, as permissões são atualizadas, cookies conhecidos acessíveis ao site são removidos e a página recarrega para encerrar bibliotecas já carregadas.
 - O atendimento pelo WhatsApp funciona independentemente da escolha.
+- O vídeo (Mux Player) usa `disable-tracking` e `disable-cookies`: não envia estatísticas ao Mux Data nem grava o cookie `muxData`. Por isso, o painel do Mux não mostra métricas de audiência desta página. Não retirar esses atributos sem passar a pedir autorização.
 
 ## Eventos manuais
 
