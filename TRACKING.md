@@ -1,11 +1,11 @@
 # Medição e consentimento
 
 As tags são controladas por `consent.js`, carregado com `defer` em `index.html`.
-Não há dependências nem etapa de build. Os dois arquivos devem ser publicados juntos.
+Não há dependências nem etapa de build. `index.html`, `consent.js` e `contador.js` devem ser publicados juntos.
 
 ## Comportamento
 
-- Sem escolha ou com recusa, nenhuma tag da Meta ou do Google é carregada.
+- Sem escolha ou com recusa, nenhuma tag da Meta ou do Google é carregada. Só a contagem anônima abaixo funciona.
 - O aviso tem somente os botões Aceitar e Recusar, sem caixas de seleção.
 - Aceitar habilita o GA4 `G-GRPZG149YM`, o Google Ads `AW-717719624` e o Pixel `2205436053337067`.
 - Recusar mantém as duas finalidades desativadas. A escolha pode ser alterada pelo rodapé.
@@ -24,6 +24,19 @@ Essas chamadas não incluem `wa_origem`, `wa_local`, `wa_url`, `content_name` ou
 O Meta Pixel está em Manual Only (`autoConfig: false`) antes da inicialização, para impedir a coleta automática adicional de metadados e botões. Isso não elimina o contexto do endereço da página, dados técnicos coletados pelos fornecedores ou as restrições de saúde.
 
 O contêiner `GTM-NKT3D6HV` e seus fallbacks foram retirados do HTML. As tags diretas mantêm os IDs existentes. Não reintroduzir esse contêiner sem auditar suas tags, consentimentos, parâmetros e possíveis duplicidades.
+
+## Contagem anônima (`contador.js`)
+
+Funciona sem depender da escolha de cookies, porque não identifica ninguém.
+
+- Envia `visita` ao abrir a página e `clique` no primeiro toque em um link do WhatsApp. Toques repetidos na mesma abertura contam 1; atualizar ou voltar para a página não conta visita nova.
+- Leva somente o tipo, o código numérico do anúncio (`utm_content`) e a origem (`utm_source`). Não leva o endereço completo, `fbclid`, texto livre ou a mensagem.
+- Não usa cookies nem armazenamento do navegador, e o envio é feito sem credenciais.
+- Destino: função `lp-contador` do Norteia, que guarda totais por dia, página e anúncio, sem IP nem navegador. Ela só aceita o endereço oficial desta página; prévias da Vercel não são contadas.
+- Se o serviço estiver fora do ar, a página e o WhatsApp funcionam normalmente.
+- São cliques, não pessoas nem conversas. O total não é enviado à Meta ou ao Google e não substitui as conversões deles.
+
+Não adicionar a este arquivo nada que permita reconhecer a pessoa: nesse caso, a contagem passaria a depender de autorização.
 
 ## Verificação local
 

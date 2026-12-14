@@ -33,7 +33,7 @@ before(async () => {
   server = createServer(async (req, res) => {
     const path = new URL(req.url, 'http://localhost').pathname;
     const file = path === '/' ? 'index.html' : path.slice(1);
-    if (!['index.html', 'consent.js', 'LOGO.png', 'OLHO.png', 'OLHOPISCA.png', 'ZAMBON.JPG'].includes(file)) {
+    if (!['index.html', 'consent.js', 'contador.js', 'LOGO.png', 'OLHO.png', 'OLHOPISCA.png', 'ZAMBON.JPG'].includes(file)) {
       res.writeHead(404); res.end(); return;
     }
     try {
@@ -87,6 +87,7 @@ before(async () => {
         await send('Fetch.continueRequest', { requestId }, data.sessionId);
       } else {
         session.requests.push(request.url);
+        if (request.url.endsWith('/lp-contador')) session.contagens.push(request);
         let script = '';
         if (request.url.includes('/fbevents.js')) {
           script = 'window.__metaCalls=[];window.fbq.callMethod=function(){window.__metaCalls.push(Array.from(arguments));};window.fbq.queue.splice(0).forEach(function(a){window.fbq.callMethod.apply(null,a);});';
@@ -114,11 +115,11 @@ after(async () => {
   }
 });
 
-async function page(t, seed = {}, setup = '') {
+async function page(t, seed = {}, setup = '', path = '/') {
   const { browserContextId } = await send('Target.createBrowserContext');
   const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
-  const state = { requests: [], errors: [], sessionId };
+  const state = { requests: [], contagens: [], errors: [], sessionId };
   sessions.set(sessionId, state);
   t.after(async () => { await send('Target.disposeBrowserContext', { browserContextId }); sessions.delete(sessionId); });
   await send('Page.enable', {}, sessionId);
@@ -156,7 +157,7 @@ async function page(t, seed = {}, setup = '') {
     await state.eval(`(() => { const link=document.querySelector('a[href*="wa.me"]');
       link.addEventListener('click', e=>e.preventDefault(), {once:true}); link.click(); })()`);
   };
-  await send('Page.navigate', { url: origin + '/' }, sessionId);
+  await send('Page.navigate', { url: origin + path }, sessionId);
   await state.ready();
   return state;
 }
@@ -297,4 +298,75 @@ test('mobile: botões visíveis e modal de política acessível após consentime
   await p.eval("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
   assert.equal(await p.eval("document.getElementById('modal-privacidade').classList.contains('oculto')"), true);
   assert.deepEqual(p.errors, []);
+});
+
+// --- Contador anônimo (contador.js) ---
+const contador = async (p, minimo) => {
+  for (let i = 0; i < 60 && p.contagens.length < minimo; i++) await new Promise(r => setTimeout(r, 30));
+  await new Promise(r => setTimeout(r, 120)); // dá tempo de aparecer um envio a mais
+  return p.contagens.map(c => JSON.parse(c.postData));
+};
+const semRastro = async p => {
+  assert.equal(await p.eval('document.cookie'), '');
+  assert.equal(await p.eval('sessionStorage.length'), 1, 'só a marca do próprio teste');
+};
+
+test('contador: sem escolha, conta 1 visita e 1 clique mesmo com toques repetidos', async t => {
+  const p = await page(t);
+  assert.deepEqual(await contador(p, 1), [{ t: 'visita', a: '', o: '' }]);
+  await p.contact(); await p.contact(); await p.contact();
+  assert.deepEqual((await contador(p, 2)).map(c => c.t), ['visita', 'clique']);
+  assert.deepEqual(p.tags(), [], 'nada vai para Google ou Meta');
+  assert.equal(await p.eval('localStorage.length'), 0);
+  await semRastro(p);
+  assert.deepEqual(p.errors, []);
+});
+
+test('contador: envia só tipo, anúncio e origem, sem cookies nem endereço completo', async t => {
+  const p = await page(t, {}, "document.cookie='teste=1;path=/';", '/?utm_source=fb&utm_content=120261336553340537&fbclid=segredo&nome=Maria');
+  await p.contact();
+  assert.deepEqual(await contador(p, 2), [
+    { t: 'visita', a: '120261336553340537', o: 'fb' }, { t: 'clique', a: '120261336553340537', o: 'fb' }]);
+  for (const c of p.contagens) {
+    const cabecalhos = Object.fromEntries(Object.entries(c.headers).map(([k, v]) => [k.toLowerCase(), v]));
+    assert.equal(c.method, 'POST');
+    assert.equal(cabecalhos.cookie, undefined);
+    assert.equal(/segredo|Maria|fbclid/.test(JSON.stringify(c)), false);
+  }
+  assert.deepEqual(p.errors, []);
+});
+
+test('contador: parâmetros alterados no link não são enviados como texto livre', async t => {
+  const p = await page(t, {}, '', '/?utm_source=maria%40email.com&utm_content=Maria%20Silva');
+  assert.deepEqual(await contador(p, 1), [{ t: 'visita', a: '', o: 'outro' }]);
+  const quebrado = await page(t, {}, '', '/?utm_source=%E0%A4%A&gclid=abc');
+  assert.deepEqual(await contador(quebrado, 1), [{ t: 'visita', a: '', o: 'google' }]);
+  assert.deepEqual(quebrado.errors, []);
+});
+
+test('contador: funciona depois de recusar e de aceitar, sem duplicar', async t => {
+  const recusou = await page(t);
+  await recusou.click('cookie-rec'); await recusou.contact();
+  assert.deepEqual((await contador(recusou, 2)).map(c => c.t), ['visita', 'clique']);
+  assert.deepEqual(recusou.tags(), []);
+  const aceitou = await page(t);
+  await aceitou.click('cookie-ok'); await aceitou.wait('!!window.__metaCalls'); await aceitou.contact();
+  assert.deepEqual((await contador(aceitou, 2)).map(c => c.t), ['visita', 'clique']);
+  assert.equal((await aceitou.calls()).meta.filter(c => c[1] === 'Contact').length, 1);
+});
+
+test('contador: atualizar a página não vira visita nova', async t => {
+  const p = await page(t);
+  await contador(p, 1);
+  await send('Page.reload', {}, p.sessionId); await p.ready();
+  assert.deepEqual((await contador(p, 2)).map(c => c.t), ['visita']);
+});
+
+test('contador: com erro ou fora do ar, o link do WhatsApp continua funcionando', async t => {
+  for (const setup of ["window.fetch=function(){throw new Error('fora do ar')};", "window.fetch=function(){return Promise.reject(new Error('fora do ar'))};", 'window.fetch=undefined;']) {
+    const p = await page(t, {}, setup);
+    assert.equal(await p.eval(`(() => { const link=document.querySelector('a[href*="wa.me"]'); let liberado=false;
+      window.addEventListener('click', e=>{ liberado=!e.defaultPrevented; e.preventDefault(); }, {once:true}); link.click(); return liberado; })()`), true);
+    assert.deepEqual(p.errors, []);
+  }
 });
